@@ -16,10 +16,11 @@
 
 #define KMALLOC_ALIGN  8U
 #define BLOCK_MAGIC    0xA110C8EDU
+// Magic value acts as a merker to indicate where a block starts
 
-/* may_alias: the heap is a byte array that we also view as headers; this
+/* may_alias: prevents strict aliasing while casting the uint8_t to block_header pointer and also while reusing heap memory; this
  * stops GCC (-Os enables strict aliasing) from reordering those accesses. */
-typedef struct block_header block_header_t;
+typedef struct block_header block_header_t;     // required to allow struct of type 'block_header' to contain an element of type 'block-header'
 
 struct __attribute__((may_alias)) block_header {
     size_t          size;     /* payload bytes, multiple of KMALLOC_ALIGN */
@@ -94,6 +95,7 @@ void *kmalloc(size_t size)
 
 #if KMALLOC_COALESCE
 /* Merge every run of adjacent free blocks into one. */
+/* NOT IMPLEMENTED*/
 static void coalesce(void)
 {
     block_header_t *b = heap_head;
@@ -149,14 +151,14 @@ void kmalloc_stats(heap_stats_t *out)
     for (b = heap_head; b != NULL; b = b->next) {
         size_t span = HDR_SIZE + b->size;
 
-        out->block_count++;
+        out->block_count++;     // count total number of blocks
         if (b->is_free) {
-            out->free_bytes += span;
+            out->free_bytes += span;        // count number of blocks that are free
             if (b->size > out->largest_free) {
-                out->largest_free = b->size;
+                out->largest_free = b->size;        // store the largest free block
             }
         } else {
-            out->used_bytes += span;
+            out->used_bytes += span;        // count number of blocks that are used
         }
     }
 }

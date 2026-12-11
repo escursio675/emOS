@@ -2,7 +2,7 @@
  * memory.h
  *
  * Kernel heap: kmalloc()/kfree() over one fixed region.
- * First-fit allocator, single address space, no paging, no MPU.
+ * First-fit allocator, single address space without paging or MPU.
  */
 #ifndef MEMORY_H
 #define MEMORY_H
@@ -16,7 +16,6 @@
 #endif
 
 /* Merge adjacent free blocks on kfree().
- * Your scope doc lists coalescing under future scope, so it is OFF by
  * default. Set to 1 (e.g. -DKMALLOC_COALESCE=1) to enable it. */
 #ifndef KMALLOC_COALESCE
 #define KMALLOC_COALESCE 0
@@ -30,7 +29,7 @@ typedef struct {
     size_t block_count;   /* allocated + free blocks */
 } heap_stats_t;           /* used_bytes + free_bytes == total_bytes */
 
-/* Set up the heap as one big free block. Call once from kernel_init(). */
+/* Set up the heap as one big free block. Called once from kernel_init(). */
 void kmalloc_init(void);
 
 /* Returns an 8-byte aligned block of at least `size` bytes, or NULL if

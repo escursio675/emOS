@@ -8,7 +8,7 @@
 #include <stddef.h>
 #include "commands/commands.h"
 #include "shell/console.h"
-#include "memory.h"
+#include "../include/memory.h"
 
 /* mem: allocator statistics. */
 cmd_result_t cmd_mem(void)
