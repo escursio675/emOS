@@ -13,6 +13,7 @@
 
 static const char hex_digits[] = "0123456789abcdef";
 
+// write digit number of hex digits from value into the input buffer p
 static char *put_hex(char *p, uint32_t value, uint32_t digits)
 {
     while (digits > 0U) {
@@ -22,6 +23,7 @@ static char *put_hex(char *p, uint32_t value, uint32_t digits)
     return p;
 }
 
+// write a single line of hex values
 size_t hexdump_format_line(char *out, uint32_t addr, const uint8_t *data, size_t n)
 {
     char *p = out;
@@ -61,11 +63,14 @@ size_t hexdump_format_line(char *out, uint32_t addr, const uint8_t *data, size_t
     return (size_t)(p - out);
 }
 
+
+// check whether len number of addresses starting from addr are valid or not
 static int in_region(uint32_t addr, uint32_t len, uint32_t start, uint32_t end)
 {
     return (addr >= start) && (addr <= end) && ((len - 1U) <= (end - addr));
 }
 
+// implement the in_region function over the flash and SRAM address spaces
 int hexdump_range_valid(uint32_t addr, uint32_t len)
 {
     if (len == 0U) {
@@ -74,6 +79,7 @@ int hexdump_range_valid(uint32_t addr, uint32_t len)
     return in_region(addr, len, HD_FLASH_START, HD_FLASH_END) ||
            in_region(addr, len, HD_SRAM_START,  HD_SRAM_END);
 }
+
 
 int hexdump(uint32_t addr, uint32_t len, hexdump_put_fn put)
 {
